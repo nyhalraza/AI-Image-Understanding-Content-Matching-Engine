@@ -1,0 +1,13 @@
+run: python -m uvicorn app:app --host 127.0.0.1 --port 8000
+seed: python seed.py
+test: python -m unittest -v
+base_url: http://127.0.0.1:8000
+auth_header: X-API-Key
+endpoints:
+  - POST /jobs
+  - GET /jobs/{job}
+  - GET /images
+  - POST /posts
+  - GET /posts/{post}/images
+  - PUT /posts/{post}/images/{image}/review
+  - GET /costs

@@ -69,6 +69,9 @@ def process_post(tenant, job, target):
         vector = json.loads(post["vector"])
     else:
         text = " ".join([post["brief"], post["title"], post["body"]]).strip()
+        for name, scientific in (("red fox", "Vulpes vulpes"), ("gray wolf", "Canis lupus"),
+                                 ("domestic dog", "Canis familiaris"), ("brown bear", "Ursus arctos")):
+            text = re.sub(r"\b" + scientific + r"\b", name, text, flags=re.I)
         saved = tracked_call(tenant, job, target, "embedding", EMBED, lambda: embedding(text))
         with database(tenant) as db:
             db.execute("UPDATE posts SET vector=?,embedding_model=? WHERE id=?", (saved, EMBED, target))

@@ -24,7 +24,8 @@ def database(tenant):
 def initialize(tenant):
     with database(tenant) as db:
         db.execute("PRAGMA journal_mode = WAL")
-        db.executescript((ROOT / "migrations/001_initial.sql").read_text())
+        for migration in sorted((ROOT / "migrations").glob("*.sql")):
+            db.executescript(migration.read_text())
         # The documented server uses one worker process. Resume interrupted items.
         db.execute("UPDATE items SET state='queued' WHERE state='running'")
         db.execute("UPDATE calls SET status='interrupted' WHERE status='started'")

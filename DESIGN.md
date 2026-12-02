@@ -25,3 +25,6 @@ Scope reads and writes to the authenticated tenant. Index tenant plus subject fo
 ## API surface
 
 Queue image processing with `POST /jobs` and inspect progress with `GET /jobs/{id}`. Add an article with `POST /posts`. Use `GET /posts/{id}/images` to read ranked decisions after processing, and `POST /suggestions/{id}/reviews` to record a review. Validate request bodies and tenant ownership at the boundary.
+## Delivered implementation
+
+The implementation uses SQLite per tenant, Xception on CPU, and all-minilm embeddings. The earlier sections record the design proposal. For exact routes, persisted fields, operational limits and measured results, see README.md and the SQL migrations. The implemented review route is PUT /posts/{post}/images/{image}/review. The subject rule is recomputed from stored article text and brief when the worker scores a post.
