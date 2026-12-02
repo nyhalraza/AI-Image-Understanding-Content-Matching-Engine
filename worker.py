@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 from scripts.inspect_image import inspect_image
 from storage import DATA, database
 
-VISION = os.getenv("VISION_MODEL", "moondream:1.8b")
+VISION = os.getenv("VISION_MODEL", "xception-imagenet")
 EMBED = os.getenv("EMBED_MODEL", "all-minilm")
 MIN_CONFIDENCE = float(os.getenv("MIN_CONFIDENCE", "0.75"))
 
@@ -52,7 +52,11 @@ def process_image(tenant, job, target):
         image = db.execute("SELECT * FROM images WHERE id=?", (target,)).fetchone()
     if image is None or image["vision_model"] != VISION:
         path = DATA / "images" / (target + ".jpg")
-        metadata = tracked_call(tenant, job, target, "vision", VISION, lambda: inspect_image(path))
+        if VISION == "xception-imagenet":
+            from vision_cpu import classify
+        else:
+            classify = inspect_image
+        metadata = tracked_call(tenant, job, target, "vision", VISION, lambda: classify(path))
         with database(tenant) as db:
             db.execute("""INSERT INTO images(id,metadata,vision_model,flagged) VALUES (?,?,?,?)
                 ON CONFLICT(id) DO UPDATE SET metadata=excluded.metadata,vision_model=excluded.vision_model,
